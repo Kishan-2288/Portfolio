@@ -37,13 +37,10 @@ export default function CodingActivity() {
         {codingStats ? <>
           <div className="lc-total"><strong>{codingStats.solved.toLocaleString()}</strong><span>PROBLEMS SOLVED</span></div>
           <div className="lc-footer"><span>TRACKED PLATFORMS <b>{codingStats.platforms}</b></span><span>SOURCE <b>CODOLIO</b></span></div>
+          <div className="contribution-wrap submission-wrap"><div className="contribution-title"><span>SUBMISSION CALENDAR</span><span className="mono">{new Date().getFullYear()}</span></div><SubmissionHeatmap /></div>
         </> : <div className="leetcode-empty"><div className="lc-empty-icon"><Activity size={28}/></div><h4>{codolio.loading ? "Fetching Codolio stats…" : "Codolio stats unavailable"}</h4><p>{codolio.error || "The live total will appear here when Codolio data is available."}</p><a href={profile.codolio} target="_blank" rel="noreferrer">Open Codolio <ExternalLink size={13}/></a></div>}
-        <div className="activity-note">Live total from your Codolio coding profiles. Codolio controls how often source stats refresh.</div>
+        {codingStats && <div className="activity-note">Live total from your Codolio coding profiles. Codolio controls how often source stats refresh.</div>}
       </motion.div>
-    </div>
-    <div className="submission-section">
-      <div className="submission-section-title"><span className="activity-label"><Code2 size={14}/> CODOLIO PROBLEM-SOLVING ACTIVITY</span><h3>Submission history</h3></div>
-      <SubmissionHeatmap />
     </div>
   </section>;
 }

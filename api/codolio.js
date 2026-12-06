@@ -32,7 +32,7 @@ function calendarFrom(value) {
       if (!row || typeof row !== "object") continue;
       const dateField = Object.keys(row).find(key => /date|day|time|timestamp/i.test(key));
       const countField = Object.keys(row).find(key => /count|submission|activity|total|value/i.test(key));
-      const date = dateField ? toDateKey(row[dateField]) : null;
+      const date = dateField && toDateKey(row[dateField]) ? String(row[dateField]) : null;
       const count = countField ? getCount(row[countField]) : null;
       if (date && count !== null) calendar[date] = count;
     }
@@ -42,7 +42,7 @@ function calendarFrom(value) {
   if (!value || typeof value !== "object") return null;
   const calendar = {};
   for (const [rawDate, rawCount] of Object.entries(value)) {
-    const date = toDateKey(rawDate);
+    const date = toDateKey(rawDate) ? rawDate : null;
     const count = getCount(rawCount);
     if (date && count !== null) calendar[date] = count;
   }
@@ -68,54 +68,7 @@ function extractActivity(payload) {
   visit(payload);
 
   const calendar = preferred || candidates.sort((a, b) => Object.keys(b).length - Object.keys(a).length)[0];
-  if (!calendar) return null;
-
-  const dates = Object.keys(calendar).filter(date => calendar[date] > 0).sort();
-  const now = new Date();
-  const today = now.toISOString().slice(0, 10);
-  const active = new Set(dates);
-  let cursor = new Date(`${today}T00:00:00Z`);
-  if (!active.has(today)) cursor.setUTCDate(cursor.getUTCDate() - 1);
-  let currentStreak = 0;
-  while (active.has(cursor.toISOString().slice(0, 10))) {
-    currentStreak += 1;
-    cursor.setUTCDate(cursor.getUTCDate() - 1);
-  }
-
-  let maxStreak = 0;
-  let run = 0;
-  let previous = null;
-  for (const date of dates) {
-    const current = new Date(`${date}T00:00:00Z`).getTime();
-    run = previous !== null && current - previous === 86400000 ? run + 1 : 1;
-    maxStreak = Math.max(maxStreak, run);
-    previous = current;
-  }
-
-  const findMaxStreak = (node, depth = 0) => {
-    if (!node || typeof node !== "object" || depth > 9) return 0;
-    let result = 0;
-    for (const [key, value] of Object.entries(node)) {
-      if (/^(max|longest).*streak/i.test(key) && Number.isFinite(Number(value))) {
-        result = Math.max(result, Number(value));
-      } else if (value && typeof value === "object") {
-        result = Math.max(result, findMaxStreak(value, depth + 1));
-      }
-    }
-    return result;
-  };
-  maxStreak = Math.max(maxStreak, findMaxStreak(payload));
-
-  const year = now.getUTCFullYear();
-  const yearEntries = Object.entries(calendar).filter(([date, count]) => date.startsWith(`${year}-`) && count > 0);
-  return {
-    year,
-    calendar,
-    submissions: yearEntries.reduce((sum, [, count]) => sum + count, 0),
-    maxStreak,
-    currentStreak,
-    activeDays: yearEntries.length,
-  };
+  return calendar ? { calendar } : null;
 }
 
 export default async function handler(req, res) {
