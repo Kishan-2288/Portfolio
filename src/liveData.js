@@ -7,14 +7,21 @@ export function useGithubData() {
     let active = true;
     async function load() {
       try {
-        const [userRes, repoRes] = await Promise.all([
-          fetch(`https://api.github.com/users/${profile.githubUsername}`),
-          fetch(`https://api.github.com/users/${profile.githubUsername}/repos?sort=updated&per_page=100`)
-        ]);
-        if (!userRes.ok || !repoRes.ok) throw new Error("GitHub API unavailable or rate limit reached.");
-        const user = await userRes.json();
-        const repos = await repoRes.json();
-        if (active) setState({ loading: false, user, repos: Array.isArray(repos) ? repos : [], error: "" });
+        const userRes = await fetch(`https://api.github.com/users/${profile.githubUsername}`);
+        const user = await userRes.json().catch(() => ({}));
+        if (!userRes.ok) throw new Error(user.message || "GitHub profile is unavailable.");
+
+        const pageCount = Math.max(1, Math.ceil((Number(user.public_repos) || 0) / 100));
+        const repoResponses = await Promise.all(Array.from({ length: pageCount }, (_, index) =>
+          fetch(`https://api.github.com/users/${profile.githubUsername}/repos?type=owner&sort=updated&per_page=100&page=${index + 1}`)
+        ));
+        const reposByPage = await Promise.all(repoResponses.map(async response => {
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.message || "GitHub repositories are unavailable.");
+          return Array.isArray(data) ? data : [];
+        }));
+        const repos = reposByPage.flat();
+        if (active) setState({ loading: false, user, repos, error: "" });
       } catch (e) {
         if (active) setState({ loading: false, user: null, repos: [], error: e.message });
       }
@@ -31,8 +38,11 @@ export function useCodolioData() {
     let active = true;
     fetch("/api/codolio")
       .then(async response => {
-        const result = await response.json();
+        const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "Codolio stats are unavailable.");
+        if (!Number.isFinite(result.solved) || !Number.isFinite(result.platforms)) {
+          throw new Error("Codolio returned incomplete profile stats.");
+        }
         return result;
       })
       .then(data => { if (active) setState({ loading: false, data, error: "" }); })
