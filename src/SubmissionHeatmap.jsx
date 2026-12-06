@@ -55,7 +55,7 @@ export default function SubmissionHeatmap() {
         <div className="submission-months" style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(0, 1fr))` }}>
           {monthMarkers.map(marker => <span key={`${marker.week}-${marker.label}`} style={{ gridColumn: marker.week + 1 }}>{marker.label}</span>)}
         </div>
-        <div className="submission-weeks" style={{ gridTemplateColumns: `repeat(${weeks.length}, 12px)` }}>
+        <div className="submission-weeks" style={{ gridTemplateColumns: `repeat(${weeks.length}, minmax(12px, 1fr))` }}>
           {weeks.map((week, index) => <div className="submission-week" key={index}>
             {week.map((day, dayIndex) => day ? <span key={day.key} className={`submission-cell level-${level(day.count, maximum)}`} title={`${day.key}: ${day.count} submissions`} aria-label={`${day.key}: ${day.count} submissions`}/> : <span className="submission-cell submission-cell-empty" key={`empty-${index}-${dayIndex}`}/>)}
           </div>)}
