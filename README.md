@@ -63,6 +63,7 @@ No environment variables are required for the current static portfolio.
 - Light/dark theme switch in the header (preference persists in local storage).
 - GitHub public profile metrics, latest repositories and contribution graph.
 - Codolio live solved-problem count through a Vercel serverless proxy.
+- Codolio activity heatmap with submission totals and streaks.
 - Individual project case-study routes at `/projects/<slug>`.
 - Project screenshot slots under `public/projects/`.
 - Custom pointer cursor on desktop and animated section/page entrances.
@@ -70,7 +71,7 @@ No environment variables are required for the current static portfolio.
 
 ### Enable live profile statistics
 
-GitHub statistics use GitHub's public REST API and may be rate-limited for unauthenticated requests. The contribution chart is loaded from a public third-party image service. Solved problem totals are fetched from Codolio through the Vercel serverless function in `api/codolio.js`.
+GitHub statistics use GitHub's public REST API and may be rate-limited for unauthenticated requests. The contribution chart is loaded from a public third-party image service. Codolio solved totals and daily activity are fetched through the Vercel serverless function in `api/codolio.js`.
 
 While signed in to Codolio, open your browser's developer tools, select **Network**, reload your profile, and inspect the `/user` request for its `Authorization` request header. Add that header value in Vercel under **Project Settings → Environment Variables** as `CODOLIO_TOKEN`. Keep it in Vercel's server-side environment settings; do not add it to `src/` or expose it as a `VITE_` variable. Redeploy after saving the variable. If Codolio expires the session token, update the environment variable with a fresh value and redeploy. For local development, place `CODOLIO_TOKEN=...` in `.env.local` (git-ignored); Vite now routes `/api/codolio` to the same proxy. The proxy caches the result for 15 minutes, and Codolio controls when its own source data refreshes.
 

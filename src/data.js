@@ -7,7 +7,7 @@ export const profile = {
   github: "https://github.com/Kishan-2288",
   githubUsername: "Kishan-2288",
   leetcode: "https://leetcode.com/u/Lk3M1mD9Vv/",
-  leetcodeUsername: "Kishan Gupta", // Add your LeetCode username to enable live stats.
+  leetcodeUsername: "Lk3M1mD9Vv",
   codolio: "https://codolio.com/profile/Kishan01",
   linkedin: "https://www.linkedin.com/in/kishan-gupta-a03384281/",
   resume: "/Kishan-Gupta-Resume.pdf",

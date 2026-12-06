@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Activity, Github, Code2, GitCommit, ExternalLink } from "lucide-react";
 import { profile } from "./data";
 import { useGithubData, useCodolioData } from "./liveData";
+import SubmissionHeatmap from "./SubmissionHeatmap";
 
 export default function CodingActivity() {
   const github = useGithubData();
@@ -39,6 +40,10 @@ export default function CodingActivity() {
         </> : <div className="leetcode-empty"><div className="lc-empty-icon"><Activity size={28}/></div><h4>{codolio.loading ? "Fetching Codolio stats…" : "Codolio stats unavailable"}</h4><p>{codolio.error || "The live total will appear here when Codolio data is available."}</p><a href={profile.codolio} target="_blank" rel="noreferrer">Open Codolio <ExternalLink size={13}/></a></div>}
         <div className="activity-note">Live total from your Codolio coding profiles. Codolio controls how often source stats refresh.</div>
       </motion.div>
+    </div>
+    <div className="submission-section">
+      <div className="submission-section-title"><span className="activity-label"><Code2 size={14}/> CODOLIO PROBLEM-SOLVING ACTIVITY</span><h3>Submission history</h3></div>
+      <SubmissionHeatmap />
     </div>
   </section>;
 }

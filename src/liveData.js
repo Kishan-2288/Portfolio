@@ -51,3 +51,23 @@ export function useCodolioData() {
   }, []);
   return state;
 }
+
+export function useCodolioCalendar() {
+  const [state, setState] = useState({ loading: true, data: null, error: "" });
+  useEffect(() => {
+    let active = true;
+    fetch("/api/codolio")
+      .then(async response => {
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Codolio activity is unavailable.");
+        if (!result.activity?.calendar) {
+          throw new Error(result.activityError || "Codolio activity calendar is unavailable.");
+        }
+        return result.activity;
+      })
+      .then(data => { if (active) setState({ loading: false, data, error: "" }); })
+      .catch(error => { if (active) setState({ loading: false, data: null, error: error.message }); });
+    return () => { active = false; };
+  }, []);
+  return state;
+}
